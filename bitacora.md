@@ -9,3 +9,5 @@
 - Creados `bitacora.md`, `tasks/todo.md`, `tasks/lessons.md`.
 - Creado `reference/EKS Architecture.md` en vault con snapshot inicial.
 - Sin cambios a código fuente.
+- Commit `39fea01`. Push OK → `origin/main`.
+- Deploy: N/A (Electron desktop, no cloud target). Distribución vía `npm run package`.
