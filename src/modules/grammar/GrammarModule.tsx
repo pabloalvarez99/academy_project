@@ -76,12 +76,12 @@ export function GrammarModule() {
   }
 
   async function handleValidate() {
-    if (!text.trim() || !exercise) return
+    if (!text.trim() || !exercise || !activeExerciseId) return
     setLoading(true)
     try {
-      const r = await ValidateGrammar(text)
+      const r = await ValidateGrammar(text, activeExerciseId)
       setResult(r)
-      if (r.isValid && activeExerciseId) markPassed(activeExerciseId)
+      if (r.matchesSolution) markPassed(activeExerciseId)
     } catch (e) { console.error(e) }
     finally { setLoading(false) }
   }
@@ -145,7 +145,7 @@ export function GrammarModule() {
           <ExercisePanel exercise={exercise} exerciseId={activeExerciseId!}
             text={text} setText={setText} result={result} loading={loading}
             passed={!!progress.passed[activeExerciseId!]}
-            onValidate={handleValidate} onBack={() => setView('tree')} />
+            onValidate={handleValidate} onAccept={() => markPassed(activeExerciseId!)} onBack={() => setView('tree')} />
         )}
       </div>
     </div>
@@ -260,11 +260,12 @@ function ConceptDetail({ concept, progress, onOpenExercise }: {
 
 // ── Exercise Panel ────────────────────────────────────────────────────────────
 
-function ExercisePanel({ exercise, exerciseId, text, setText, result, loading, passed, onValidate, onBack }: {
+function ExercisePanel({ exercise, exerciseId, text, setText, result, loading, passed, onValidate, onAccept, onBack }: {
   exercise: Exercise; exerciseId: string; text: string; setText: (v: string) => void
   result: ValidationResult | null; loading: boolean; passed: boolean
-  onValidate: () => void; onBack: () => void
+  onValidate: () => void; onAccept: () => void; onBack: () => void
 }) {
+  const untouched = !!result && result.input.trim() === exercise.starterCode.trim()
   return (
     <div className="p-6 max-w-3xl">
       <button onClick={onBack}
@@ -300,7 +301,7 @@ function ExercisePanel({ exercise, exerciseId, text, setText, result, loading, p
       </button>
       {result && (
         <div className="space-y-4">
-          <div className="card flex items-center gap-4">
+          {(result.matchesSolution || !result.isValid) && <div className="card flex items-center gap-4">
             <div className={`text-4xl font-bold tabular-nums ${
               result.score >= 80 ? 'text-green-400' : result.score >= 50 ? 'text-yellow-400' : 'text-red-400'
             }`}>{result.score}</div>
@@ -310,7 +311,7 @@ function ExercisePanel({ exercise, exerciseId, text, setText, result, loading, p
                 {result.isValid ? 'No errors found' : `${result.errors?.length ?? 0} error(s) detected`}
               </p>
             </div>
-          </div>
+          </div>}
           {result.errors && result.errors.length > 0 && (
             <div className="card">
               <h3 className="text-sm font-semibold text-gray-300 mb-3">Errors Found</h3>
@@ -330,9 +331,27 @@ function ExercisePanel({ exercise, exerciseId, text, setText, result, loading, p
               </div>
             </div>
           )}
-          {result.isValid && (
+          {result.isValid && !result.matchesSolution && (
+            <div className="card border-yellow-800 bg-yellow-950/20 space-y-3">
+              {untouched ? (
+                <p className="text-sm text-yellow-400">This is still the original text. Correct it and validate again.</p>
+              ) : (
+                <>
+                  <p className="text-sm text-yellow-400">
+                    Your answer differs from the model answer. The checker only knows articles, repeated words,
+                    the first capital letter and contractions, so compare the rest yourself.
+                  </p>
+                  <p className="text-sm text-gray-300 whitespace-pre-wrap">{exercise.solution}</p>
+                  {!passed && (
+                    <button onClick={onAccept} className="btn-primary">My answer is also correct</button>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+          {result.matchesSolution && (
             <div className="card border-green-800 bg-green-950/30 text-center py-6">
-              <p className="text-green-400 text-lg font-semibold">Perfect — no grammar errors!</p>
+              <p className="text-green-400 text-lg font-semibold">Correct — it matches the model answer!</p>
               <p className="text-green-600 text-xs mt-1">Exercise marked as complete.</p>
             </div>
           )}

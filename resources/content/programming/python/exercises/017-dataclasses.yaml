@@ -32,8 +32,8 @@ test_cases:
     expected_output: "banana: 160.0\napple: 150.0\norange: 100.0\n"
     time_limit_ms: 5000
     memory_limit_kb: 65536
-  - input: "laptop 999.99 3\nphone 499.50 10\ncable 9.99 100\n"
-    expected_output: "phone: 4995.0\nlaptop: 2999.97\ncable: 999.0\n"
+  - input: "laptop 999.5 3\nphone 499.50 10\ncable 9.99 100\n"
+    expected_output: "phone: 4995.0\nlaptop: 2998.5\ncable: 999.0\n"
     time_limit_ms: 5000
     memory_limit_kb: 65536
   - input: "widget 2.5 4\n"

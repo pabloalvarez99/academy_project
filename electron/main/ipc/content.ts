@@ -77,7 +77,12 @@ export function loadExercise(relativePath: string): Exercise {
     tags: (parsed['tags'] as string[]) || [],
     description: parsed['description'] as string,
     starterCode: (parsed['starter_code'] as string) || '',
-    testCases: (parsed['test_cases'] as TestCase[]) || [],
+    testCases: ((parsed['test_cases'] as Record<string, unknown>[]) || []).map((tc) => ({
+      input: (tc['input'] as string) ?? '',
+      expectedOutput: (tc['expected_output'] as string) ?? '',
+      timeLimitMs: (tc['time_limit_ms'] as number) ?? 0,
+      memoryLimitKb: (tc['memory_limit_kb'] as number) ?? 0,
+    })),
     hints: (parsed['hints'] as string[]) || [],
     solution: (parsed['solution'] as string) || '',
     metadata: {
@@ -121,8 +126,18 @@ export function listExercises(module: string, language?: string): string[] {
     }
   }
 
-  walk(base, language ? '' : '')
+  walk(base, language ? `${language}/exercises` : '')
   return results
+}
+
+/** Finds an exercise by its path or by the `id` declared inside its YAML file. */
+export function findExercise(module: string, language: string, id: string): Exercise {
+  if (id.startsWith(`${module}/`)) return loadExercise(id)
+  for (const path of listExercises(module, language)) {
+    const ex = loadExercise(path)
+    if (ex.id === id) return ex
+  }
+  throw new Error(`Exercise not found: ${id}`)
 }
 
 export function listExerciseMeta(module: string, language?: string): ExerciseSummary[] {
