@@ -1,9 +1,10 @@
 import { ipcMain } from 'electron'
 import { execFileSync, execFile } from 'child_process'
 import { mkdirSync, writeFileSync, rmSync, existsSync } from 'fs'
-import { join, tmpdir } from 'path'
+import { tmpdir } from 'os'
+import { join } from 'path'
 import { randomUUID } from 'crypto'
-import { loadExercise, listExercises, listExerciseMeta } from './content'
+import { findExercise, listExercises, listExerciseMeta } from './content'
 
 // ── Language configs ──────────────────────────────────────────────────────────
 
@@ -183,18 +184,12 @@ export function registerProgrammingHandlers(): void {
   })
 
   ipcMain.handle('prog:get', (_event, lang: string, id: string) => {
-    // id can be full path or just the exercise filename without .yaml
-    if (id.startsWith('programming/')) return loadExercise(id)
-    return loadExercise(`programming/${lang}/exercises/${id}.yaml`)
+    return findExercise('programming', lang, id)
   })
 
   ipcMain.handle('prog:submit', (_event, req: SubmitRequest): SubmitResult => {
     try {
-      const exercise = loadExercise(
-        req.exerciseId.startsWith('programming/')
-          ? req.exerciseId
-          : `programming/${req.language}/exercises/${req.exerciseId}.yaml`
-      )
+      const exercise = findExercise('programming', req.language, req.exerciseId)
 
       if (!exercise.testCases || exercise.testCases.length === 0) {
         return { passed: false, score: 0, testResults: [], error: 'No test cases defined' }

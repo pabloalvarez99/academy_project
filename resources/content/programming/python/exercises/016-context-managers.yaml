@@ -34,30 +34,18 @@ starter_code: |
           self.file = None
 
       def __enter__(self):
-          self.file = open(self.path, self.mode)
-          return self.file
+          pass  # open the file and return it
 
       def __exit__(self, exc_type, exc_val, exc_tb):
-          if self.file:
-              self.file.close()
-          if exc_type is FileNotFoundError:
-              return True  # suppress
-          return False
+          pass  # close the file; suppress only FileNotFoundError
 
   @contextlib.contextmanager
   def timer():
-      start = time.time()
-      yield
-      elapsed = int((time.time() - start) * 1000)
-      print(f"done: {elapsed}ms")
+      yield  # measure the time and print "done: <ms>ms"
 
   @contextlib.contextmanager
   def temp_directory():
-      path = tempfile.mkdtemp()
-      try:
-          yield path
-      finally:
-          shutil.rmtree(path, ignore_errors=True)
+      yield  # create a temporary directory, yield its path, always remove it
 
   cmd = sys.stdin.read().split()
   if cmd[0] == 'managed':

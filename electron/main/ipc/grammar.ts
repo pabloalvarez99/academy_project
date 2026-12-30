@@ -26,6 +26,7 @@ interface ValidationResult {
   errors: ValidationError[]
   score: number
   isValid: boolean
+  matchesSolution: boolean
 }
 
 // ── Tokenizer ─────────────────────────────────────────────────────────────────
@@ -158,7 +159,14 @@ function contractionRule(tokens: Token[]): ValidationError[] {
 
 // ── Validation engine ─────────────────────────────────────────────────────────
 
-function validateText(text: string): ValidationResult {
+const normalize = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim()
+
+// The rules only see a few kinds of mistake, so "no errors" does not mean the
+// exercise is solved. Only matching the model answer proves that.
+function validateText(text: string, solution: string): ValidationResult {
+  if (normalize(text) === normalize(solution)) {
+    return { input: text, errors: [], score: 100, isValid: true, matchesSolution: true }
+  }
   const tokens = tokenize(text)
   const errors: ValidationError[] = [
     ...articleRule(tokens),
@@ -171,6 +179,7 @@ function validateText(text: string): ValidationResult {
     errors,
     score: computeScore(tokens.length, errors.length),
     isValid: errors.length === 0,
+    matchesSolution: false,
   }
 }
 
@@ -243,22 +252,23 @@ function loadCurriculum(): CurriculumLevel[] {
   return result
 }
 
+// id may be just the filename or a full path
+function getExercise(id: string) {
+  return loadExercise(id.startsWith('grammar/') ? id : `grammar/exercises/${id}.yaml`)
+}
+
 // ── IPC handlers ─────────────────────────────────────────────────────────────
 
 export function registerGrammarHandlers(): void {
-  ipcMain.handle('grammar:validate', (_event, text: string) => {
-    return validateText(text)
+  ipcMain.handle('grammar:validate', (_event, text: string, id: string) => {
+    return validateText(text, getExercise(id).solution)
   })
 
   ipcMain.handle('grammar:list', () => {
     return listExercises('grammar')
   })
 
-  ipcMain.handle('grammar:get', (_event, id: string) => {
-    // id may be just the filename or a full path
-    const path = id.startsWith('grammar/') ? id : `grammar/exercises/${id}.yaml`
-    return loadExercise(path)
-  })
+  ipcMain.handle('grammar:get', (_event, id: string) => getExercise(id))
 
   ipcMain.handle('grammar:curriculum', () => {
     return loadCurriculum()

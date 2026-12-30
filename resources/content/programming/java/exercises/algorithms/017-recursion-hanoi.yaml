@@ -21,7 +21,7 @@ description: |
 starter_code: |
   import java.util.Scanner;
 
-  public class Solution {
+  public class Main {
       static int moveCount = 0;
 
       static void hanoi(int disk, String from, String to, String aux) {
@@ -56,7 +56,7 @@ hints:
 solution: |
   import java.util.Scanner;
 
-  public class Solution {
+  public class Main {
       static int moveCount = 0;
 
       static void hanoi(int disk, String from, String to, String aux) {

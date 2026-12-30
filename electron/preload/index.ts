@@ -8,8 +8,8 @@ const api = {
     ipcRenderer.invoke('content:version'),
 
   // ── Grammar ──────────────────────────────────────────────────────────────────
-  validateGrammar: (text: string): Promise<unknown> =>
-    ipcRenderer.invoke('grammar:validate', text),
+  validateGrammar: (text: string, id: string): Promise<unknown> =>
+    ipcRenderer.invoke('grammar:validate', text, id),
   listGrammarExercises: (): Promise<string[]> =>
     ipcRenderer.invoke('grammar:list'),
   getGrammarExercise: (id: string): Promise<unknown> =>

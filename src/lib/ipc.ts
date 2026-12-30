@@ -34,8 +34,8 @@ export const GetContentVersion = (): Promise<ContentVersion> =>
 
 // ── Grammar ───────────────────────────────────────────────────────────────────
 
-export const ValidateGrammar = (text: string): Promise<ValidationResult> =>
-  call('validateGrammar', text)
+export const ValidateGrammar = (text: string, id: string): Promise<ValidationResult> =>
+  call('validateGrammar', text, id)
 
 export const ListGrammarExercises = (): Promise<string[]> =>
   call('listGrammarExercises')

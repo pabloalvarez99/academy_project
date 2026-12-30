@@ -19,7 +19,7 @@ starter_code: |
   import java.util.concurrent.*;
   import java.util.concurrent.atomic.*;
 
-  public class Solution {
+  public class Main {
       public static void main(String[] args) throws InterruptedException {
           AtomicInteger counter = new AtomicInteger(0);
           CountDownLatch latch = new CountDownLatch(10);
@@ -56,7 +56,7 @@ solution: |
   import java.util.concurrent.*;
   import java.util.concurrent.atomic.*;
 
-  public class Solution {
+  public class Main {
       public static void main(String[] args) throws InterruptedException {
           AtomicInteger counter = new AtomicInteger(0);
           CountDownLatch latch = new CountDownLatch(10);

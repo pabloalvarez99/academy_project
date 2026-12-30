@@ -66,6 +66,7 @@ export interface ValidationResult {
   errors: ValidationError[]
   score: number
   isValid: boolean
+  matchesSolution: boolean
 }
 
 export interface ConceptGroup {
