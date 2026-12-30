@@ -23,7 +23,7 @@ starter_code: |
       // implement here
   }
 
-  public class Solution {
+  public class Main {
       public static void main(String[] args) {
           Scanner sc = new Scanner(System.in);
           int n = Integer.parseInt(sc.nextLine().trim());
@@ -65,7 +65,7 @@ solution: |
       @Override public String toString() { return "Pair(" + first + ", " + second + ")"; }
   }
 
-  public class Solution {
+  public class Main {
       public static void main(String[] args) {
           Scanner sc = new Scanner(System.in);
           int n = Integer.parseInt(sc.nextLine().trim());

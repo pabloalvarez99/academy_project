@@ -44,7 +44,7 @@ starter_code: |
       }
   }
 
-  public class Solution {
+  public class Main {
       public static void main(String[] args) {
           Scanner sc = new Scanner(System.in);
           int n = Integer.parseInt(sc.nextLine().trim());
@@ -112,7 +112,7 @@ solution: |
       }
   }
 
-  public class Solution {
+  public class Main {
       public static void main(String[] args) {
           Scanner sc = new Scanner(System.in);
           int n = Integer.parseInt(sc.nextLine().trim());
